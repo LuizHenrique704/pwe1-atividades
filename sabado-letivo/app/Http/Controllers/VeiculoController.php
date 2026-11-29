@@ -34,4 +34,12 @@ class VeiculoController extends Controller
     {
         return view('veiculos.index', ['veiculos' => $this->itens()]);
     }
+
+    public function show(int $indice)
+    {
+        $veiculo = $this->itens()[$indice] ?? null;
+        abort_if($veiculo === null, 404);
+
+        return view('veiculos.show', ['veiculo' => $veiculo]);
+    }
 }

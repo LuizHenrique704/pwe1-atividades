@@ -5,7 +5,7 @@
 <ul>
     @forelse ($veiculos as $indice => $veiculo)
         <li>
-            {{ $veiculo->getModelo() }}
+            <a href="{{ route('veiculos.show', $indice) }}">{{ $veiculo->getModelo() }}</a>
             ({{ $veiculo->tipo() }}) · {{ $veiculo->getPlaca() }} ·
             2 h por R$ {{ number_format($veiculo->calcularValor(2), 2, ',', '.') }}
         </li>

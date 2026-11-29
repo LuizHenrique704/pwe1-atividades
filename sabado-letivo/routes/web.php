@@ -33,3 +33,7 @@ Route::get('/manutencao', fn () => response('Sistema em manutenção', 503)
 Route::redirect('/inicio', '/', 302)->name('atalho');
 
 Route::get('/veiculos', [VeiculoController::class, 'index'])->name('veiculos.index');
+Route::get('/veiculos/{indice}', [VeiculoController::class, 'show'])
+    ->whereNumber('indice')->name('veiculos.show');
+
+Route::fallback(fn () => response()->view('nao-encontrada', [], 404));

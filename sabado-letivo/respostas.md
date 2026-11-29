@@ -120,10 +120,15 @@ Quando acesso /veiculos, a rota em routes/web.php chama o método index() de Vei
 
 ### Saídas
 ```
-(cole aqui o curl.exe -i de /produtos/99 e /qualquer-coisa: primeira linha e Content-Type)
+HTTP/1.1 404 Not Found
+Content-Type: text/html; charset=utf-8
+GET /qualquer-coisa
+HTTP/1.1 404 Not Found
+Content-Type: text/html; charset=utf-8
 ```
 
-a) _(responda aqui)_
+a) a) Quem respondeu em cada caso?
+Em /veiculos/99, a rota de detalhe reconhece o índice numérico e chama VeiculoController@show. Como a posição 99 não existe na lista, o controller dispara o erro 404 e o Laravel exibe sua página de erro. Em /qualquer-coisa, nenhuma rota específica corresponde ao endereço. A Route::fallback devolve a view nao-encontrada com status 404. Por isso as duas páginas podem ter aparências diferentes mesmo com o mesmo status.
 b) Saídas coladas acima.
 
 ## R07: JSON pelo controller
