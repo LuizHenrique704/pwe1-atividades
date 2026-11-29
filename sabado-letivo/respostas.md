@@ -135,11 +135,35 @@ b) Saídas coladas acima.
 
 ### Saídas
 ```
-(cole aqui o curl.exe -i de /produtos/json)
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Página não encontrada | Estacionamento do Campus</title>
+    <style>
+        body { font: 1rem/1.55 system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; color: #172d30; }
+        nav { display: flex; gap: 1rem; flex-wrap: wrap; padding-bottom: 1rem; border-bottom: 1px solid #b8c9c5; }
+        a { color: #145e55; } label { display: block; } input, select, button { font: inherit; padding: .35rem; }
+        .erro { color: #962d24; } footer { margin-top: 3rem; } li { margin-bottom: .5rem; }
+    </style>
+</head>
+<body>
+    <nav aria-label="Menu principal">
+    <a href="http://127.0.0.1:8000">Início</a>
+    <a href="http://127.0.0.1:8000/veiculos">Veículos</a>
+</nav>
+    <main>
+        <h1>Página não encontrada</h1>
+<p>Confira o endereço ou volte ao <a href="http://127.0.0.1:8000">início</a>.</p>
+    </main>
+    <footer>Luiz Henrique de Sousa Vieira</footer>
+</body>
+</html>
 ```
 
 a) Saída colada acima.
-b) _(responda aqui)_
+b) Recebi [{},{},{}], um objeto vazio para cada veículo. Isso aconteceu porque os atributos das classes são privados e a conversão padrão para JSON só inclui propriedades públicas. Com paraArray(), cada veículo fornece um array com tipo, placa, modelo e tarifa por hora. Esses campos aparecem na resposta JSON.
 
 ## R08: Formulário de cadastro
 

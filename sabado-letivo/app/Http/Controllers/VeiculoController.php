@@ -42,4 +42,9 @@ class VeiculoController extends Controller
 
         return view('veiculos.show', ['veiculo' => $veiculo]);
     }
+
+    public function json()
+    {
+        return response()->json(array_map(fn (Veiculo $v) => $v->paraArray(), $this->itens()));
+    }
 }
