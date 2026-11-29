@@ -110,8 +110,11 @@ b) Por que o menu usa route('inicio')?
 O link usa o nome definido em routes/web.php por ->name('inicio'). Se eu mudar o endereço da página e mantiver esse nome, o Laravel gera o novo endereço sem que eu precise editar o menu.
 ## R05: A lista pelo controller
 
-a) _(responda aqui)_
-b) _(responda aqui)_
+a) Por que a mesma chamada gera valores diferentes?
+Isso acontece por polimorfismo. A view chama $veiculo->calcularValor(2) para todos os veículos. Dentro desse método, $this->calcularTarifaHora() usa a tarifa da classe do objeto. Para o Uno e o Gol, que são objetos Carro, duas horas custam R$ 10,00. Para a Biz, que é um objeto Moto, duas horas custam R$ 6,00.
+
+b) Qual é o caminho da requisição GET /veiculos e onde entram as classes do domínio?
+Quando acesso /veiculos, a rota em routes/web.php chama o método index() de VeiculoController. Ele usa itens() para montar a lista de objetos Carro e Moto. É aí que entram as classes do domínio. O controller envia essa lista à view veiculos.index, que percorre os objetos com @forelse, consulta os dados e o valor de duas horas e gera o HTML exibido no navegador.
 
 ## R06: Detalhe, abort(404) e fallback
 

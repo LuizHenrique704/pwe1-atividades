@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Estacionamento\Carro;
+use App\Http\Controllers\VeiculoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -31,3 +32,4 @@ Route::get('/manutencao', fn () => response('Sistema em manutenção', 503)
     ->header('Content-Type', 'text/plain; charset=UTF-8'))->name('manutencao');
 Route::redirect('/inicio', '/', 302)->name('atalho');
 
+Route::get('/veiculos', [VeiculoController::class, 'index'])->name('veiculos.index');

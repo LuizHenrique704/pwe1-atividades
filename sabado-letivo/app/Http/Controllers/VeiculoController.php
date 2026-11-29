@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Domain\Estacionamento\Carro;
+use App\Domain\Estacionamento\Moto;
+use App\Domain\Estacionamento\Veiculo;
+
+class VeiculoController extends Controller
+{
+    private function criar(array $dados): Veiculo
+    {
+        return match ($dados['tipo']) {
+            'carro' => new Carro($dados['placa'], $dados['modelo']),
+            'moto' => new Moto($dados['placa'], $dados['modelo']),
+        };
+    }
+
+    private function itens(): array
+    {
+        $fixos = [
+            new Carro('ABC1D23', 'Uno'),
+            new Moto('XYZ4E56', 'Biz'),
+            new Carro('DEF2345', 'Gol'),
+        ];
+        $cadastrados = array_map(fn (array $dados) => $this->criar($dados), session('veiculos', []));
+
+        return array_merge($fixos, $cadastrados);
+    }
+
+    public function index()
+    {
+        return view('veiculos.index', ['veiculos' => $this->itens()]);
+    }
+}
