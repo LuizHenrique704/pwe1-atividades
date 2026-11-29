@@ -3,7 +3,9 @@
 use App\Domain\Estacionamento\Carro;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('welcome'));
+Route::get('/', function () {
+    return view('inicio', ['sistema' => 'Estacionamento do Campus', 'tema' => '08 — Estacionamento']);
+})->name('inicio');
 
 Route::get('/sobre', fn () => response('Cadastro de veículos e cálculo de tarifas.', 200)
     ->header('Content-Type', 'text/plain; charset=UTF-8'))->name('sobre');

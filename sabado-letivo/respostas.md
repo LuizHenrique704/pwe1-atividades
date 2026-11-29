@@ -103,9 +103,11 @@ c) Em /simular/3, a função da rota (closure) recebe a quantidade de horas, cri
 
 ## R04: Layout, menu e página inicial
 
-a) _(responda aqui)_
-b) _(responda aqui)_
+a) Quais três arquivos o Blade juntou para montar a página inicial?
+O inicio.blade.php fornece o título e o conteúdo da página. Com @extends('layouts.app'), ele usa a estrutura do layouts/app.blade.php. Dentro desse layout, @include('partials.menu') insere o menu de partials/menu.blade.php.
 
+b) Por que o menu usa route('inicio')?
+O link usa o nome definido em routes/web.php por ->name('inicio'). Se eu mudar o endereço da página e mantiver esse nome, o Laravel gera o novo endereço sem que eu precise editar o menu.
 ## R05: A lista pelo controller
 
 a) _(responda aqui)_
