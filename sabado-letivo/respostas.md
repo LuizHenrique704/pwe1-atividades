@@ -7,12 +7,44 @@ Tema: 08 — Estacionamento
 
 ### Saída do tinker
 ```
-(cole aqui a saída do terminal)
+❯ php artisan tinker
+Psy Shell v0.12.24 (PHP 8.5.13 — cli) by Justin Hileman
+New PHP manual is available (latest: 3.1.4). Update with `doc --update-manual`
+> $carro = new \App\Domain\Estacionamento\Carro('ABC1D23', 'Uno');
+
+= App\Domain\Estacionamento\Carro {#7467}
+
+> $moto = new \App\Domain\Estacionamento\Moto('XYZ4E56', 'Biz');
+
+= App\Domain\Estacionamento\Moto {#7480}
+
+> $carro->calcularValor(3);
+
+= 15.0
+
+> $moto->calcularValor(3);
+
+= 9.0
+
+> $moto->paraArray();
+
+= [
+    "tipo" => "moto",
+    "placa" => "XYZ4E56",
+    "modelo" => "Biz",
+    "tarifaHora" => 3.0,
+  ]
+
+> new \App\Domain\Estacionamento\Carro('1234567', 'Uno');
+
+   InvalidArgumentException  Informe a placa no formato ABC1234 ou ABC1D23.
+
+> 
 ```
 
 a) Saída colada acima.
-b) Tabela de classes preenchida no README.md: _(sim/não)_
-c) _(responda aqui)_
+b) Tabela de classes preenchida no README.md: _sim_
+c) _O Composer usa o padrão PSR-4 para encontrar as classes. Neste projeto, o prefixo App\ corresponde à pasta app/. Por isso, ao criar App\Domain\Estacionamento\Carro, o Laravel consegue carregar app/Domain/Estacionamento/Carro.php. No Linux, as maiúsculas e minúsculas do caminho precisam coincidir._
 
 ## R03: Rotas rápidas
 

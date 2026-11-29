@@ -5,6 +5,14 @@ O sistema cadastra carros e motos e calcula o custo do estacionamento pelo núme
 
 **Versão instalada do Laravel:** Laravel Framework 13.44.1
 
+## Classes do domínio (R02)
+
+| Classe | Papel | Como calcula a tarifa |
+|---|---|---|
+| Veiculo | Mãe abstrata | Declara `calcularTarifaHora()`. O método `calcularValor()` multiplica as horas pela tarifa que a filha fornece. |
+| Carro | Filha de Veiculo | Retorna R$ 5,00 por hora. |
+| Moto | Filha de Veiculo | Retorna R$ 3,00 por hora. |
+
 ## Como rodar no Linux
 Na pasta do projeto Laravel, com PHP, Composer e PDO SQLite instalados:
 
