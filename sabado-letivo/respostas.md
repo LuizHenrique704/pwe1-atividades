@@ -191,26 +191,34 @@ e) Do clique em Cadastrar até a exibição da lista, ocorreram duas requisiçõ
 
 ### route:list
 ```
-(cole aqui a saída de php artisan route:list --except-vendor)
+## Rotas (R10)
+
+| Verbo | Endereço | Nome | Quem atende |
+|---|---|---|---|
+| GET/HEAD | `/` | `inicio` | Closure que exibe a página inicial |
+| ANY | `/inicio` | `atalho` | `RedirectController` redireciona para `/` com status 302 |
+| GET/HEAD | `/manutencao` | `manutencao` | Closure que responde “Sistema em manutenção” com status 503 |
+| GET/HEAD | `/simular/{quantidade}` | `simular` | Closure que cria um `Carro` e calcula o valor pelas horas informadas |
+| GET/HEAD | `/sobre` | `sobre` | Closure que devolve a descrição do sistema em texto |
+| GET/HEAD | `/status` | `status` | Closure que devolve os dados do sistema em JSON |
+| GET/HEAD | `/veiculos` | `veiculos.index` | `VeiculoController@index` lista os veículos |
+| POST | `/veiculos` | `veiculos.store` | `VeiculoController@store` valida os dados e guarda o veículo na sessão |
+| GET/HEAD | `/veiculos/json` | `veiculos.json` | `VeiculoController@json` devolve a lista em JSON |
+| GET/HEAD | `/veiculos/novo` | `veiculos.create` | `VeiculoController@create` exibe o formulário |
+| GET/HEAD | `/veiculos/{indice}` | `veiculos.show` | `VeiculoController@show` exibe o detalhe ou retorna 404 se o índice não existir |
+| GET/HEAD | `/{fallbackPlaceholder}` | Sem nome | Closure de fallback que exibe a página personalizada com status 404 |
 ```
 
 ### Caminho de três requisições
-1. Closure: _(ex.: GET /simular/2 -> rota (web.php) -> closure -> objeto ProdutoPorPeso -> texto 200)_
-2. Controller e view: _(responda aqui)_
-3. JSON: _(responda aqui)_
+Closure: GET /simular/2 → rota em routes/web.php → a função cria um Carro e chama calcularValor(2) → resposta em texto com R$ 10,00, status 200.
+Controller e view: GET /veiculos/0 → rota veiculos.show → VeiculoController@show busca o primeiro veículo, o Uno → a view veiculos.show exibe os dados → HTML, status 200.
+JSON: GET /veiculos/json → rota veiculos.json → VeiculoController@json chama paraArray() em cada veículo → response()->json() devolve a lista → JSON, status 200.
 
 ### Perguntas de revisão
-1. Qual a diferença entre uma requisição GET e uma POST? Dê um exemplo de cada no seu sistema.
-   _(responda aqui)_
-2. O que o `declare(strict_types=1);` muda? O que aconteceria ao passar `'12'` (texto) para um parâmetro `float` com ele ligado?
-   _(responda aqui)_
-3. Por que os atributos das suas classes são `private`? Como a view consegue mostrar o nome do item?
-   _(responda aqui)_
-4. Qual a diferença entre `{{ $x }}` e `{!! $x !!}` no Blade? Qual é mais seguro e por quê?
-   _(responda aqui)_
-5. No seu projeto, onde está o Model, a View e o Controller? (Lembre: ainda não usamos banco de dados.)
-   _(responda aqui)_
-6. O que acontece se uma rota nova for escrita abaixo do `Route::fallback`?
-   _(responda aqui)_
-7. O que significam os códigos 200, 302, 404, 419 e 503? Em que parte do seu sistema cada um aparece?
-   _(responda aqui)_
+1. GET consulta um recurso, como /veiculos. POST envia os dados do cadastro a /veiculos e altera a sessão.
+2. Em uma chamada feita num arquivo com strict_types=1, passar a string '12' onde o parâmetro exige float provoca TypeError. O modo estrito para argumentos escalares é definido no arquivo que faz a chamada.
+3. Atributos privados protegem o estado validado no construtor. A view consulta o modelo pelo método público getModelo().
+4. {{ $x }} escapa caracteres especiais de HTML. {!! $x !!} insere HTML bruto. Para dados do formulário, usamos a primeira forma para que o texto digitado seja exibido como texto.
+5. Model: classes em app/Domain/Estacionamento. View: arquivos Blade em resources/views. Controller: VeiculoController. Os veículos cadastrados pertencem à sessão. O driver da sessão pode usar SQLite sem que exista uma tabela de veículos.
+6. A fallback é o destino quando nenhuma rota regular atende. Mantenho a declaração por último, como pede o exercício. Para verificar o comportamento de uma nova rota na versão instalada, confira verbo, restrições e o caminho registrado.
+7. 200 indica sucesso na lista ou no JSON. 302 encaminha /inicio à raiz. 404 indica um índice ou endereço ausente. 419 indica aqui a falha de proteção CSRF no POST manual. 503 informa indisponibilidade em /manutencao.
