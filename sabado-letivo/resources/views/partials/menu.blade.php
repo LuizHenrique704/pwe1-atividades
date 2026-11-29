@@ -1,4 +1,5 @@
 <nav aria-label="Menu principal">
     <a href="{{ route('inicio') }}">Início</a>
     <a href="{{ route('veiculos.index') }}">Veículos</a>
+    <a href="{{ route('veiculos.create') }}">Cadastrar</a>
 </nav>

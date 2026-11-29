@@ -168,22 +168,24 @@ b) Recebi [{},{},{}], um objeto vazio para cada veículo. Isso aconteceu porque 
 ## R08: Formulário de cadastro
 
 a) Testes:
-1. Enviar vazio: _(o que apareceu)_
-2. Preço `abc`: _(o que apareceu)_
-3. Preço `0`: _(o que apareceu)_
-4. Cadastro certo: _(o que apareceu)_
+| Teste | Resultado observado |
+|---|---|
+| Formulário vazio | O formulário pediu o preenchimento dos campos obrigatórios. |
+| Placa `abc` | Apareceu o aviso de que a placa deve ter sete caracteres. |
+| Placa `0000000` | Apareceu o aviso para usar o formato `ABC1234` ou `ABC1D23`. |
+| Moto `Pop`, placa `QWE1A23` | O cadastro foi aceito. A Pop apareceu na lista e continuou lá depois que atualizei a página. |
 
-b) _(responda aqui)_
+b) A placa passou pelo validate porque tem sete caracteres. Quem recusou o formato foi o construtor de Veiculo, que lançou uma InvalidArgumentException. O catch do controller capturou a exceção e usou withErrors() para associar a mensagem ao campo placa. No formulário, @error('placa') exibiu o aviso.
 
 c)
 ```
-(cole aqui a primeira linha do curl.exe -i -X POST)
+HTTP/1.1 419 unknown status
+O curl enviou o POST sem o token CSRF do formulário e sem o cookie da sessão. O Laravel recusou a requisição antes de executar o cadastro. O código 419 é o resultado esperado, mesmo aparecendo unknown status depois dele.
 ```
-_(por que 419?)_
 
-d) _(responda aqui)_
+d) _Neste projeto, o Laravel usa JSON para gravar os dados da sessão. Por isso, guardo o array retornado por paraArray(), com tipo, placa, modelo e tarifa. Na próxima requisição, o controller lê o tipo e usa a placa e o modelo para reconstruir um Carro ou uma Moto._
 
-e) _(responda aqui)_
+e) Do clique em Cadastrar até a exibição da lista, ocorreram duas requisições. Na primeira, POST /veiculos, o Laravel conferiu o token CSRF, o controller validou os campos, criou a Moto e guardou seus dados na sessão. Em seguida, respondeu com um redirecionamento. Na segunda, GET /veiculos, o controller reconstruiu a moto a partir da sessão e a página exibiu a Pop junto com a mensagem de sucesso. Quando atualizei a página para conferir, fiz um GET adicional e a Pop continuou na lista.
 
 ## R10: Testes finais e explicações
 

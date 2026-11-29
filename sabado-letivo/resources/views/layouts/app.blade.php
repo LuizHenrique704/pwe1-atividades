@@ -14,6 +14,9 @@
 <body>
     @include('partials.menu')
     <main>
+        @if (session('sucesso'))
+            <p role="status">{{ session('sucesso') }}</p>
+        @endif
         @yield('conteudo')
     </main>
     <footer>Luiz Henrique de Sousa Vieira</footer>
