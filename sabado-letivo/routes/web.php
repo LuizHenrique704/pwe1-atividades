@@ -1,7 +1,31 @@
 <?php
 
+use App\Domain\Estacionamento\Carro;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', fn () => view('welcome'));
+
+Route::get('/sobre', fn () => response('Cadastro de veículos e cálculo de tarifas.', 200)
+    ->header('Content-Type', 'text/plain; charset=UTF-8'))->name('sobre');
+
+Route::get('/status', fn () => [
+    'sistema' => 'Estacionamento do Campus',
+    'tema' => '08 — Estacionamento',
+    'autor' => 'Luiz Henrique de Sousa Vieira',
+    'versao' => '1.0',
+])->name('status');
+
+Route::get('/simular/{quantidade}', function (string $quantidade) {
+    $horas = filter_var(ltrim($quantidade, '0') ?: '0', FILTER_VALIDATE_INT);
+    abort_if($horas === false || $horas < 1, 422, 'Informe uma quantidade positiva de horas.');
+    $carro = new Carro('ABC1D23', 'Uno');
+    $valor = number_format($carro->calcularValor($horas), 2, ',', '.');
+
+    return response("{$horas} h com o Uno custam R$ {$valor}.")
+        ->header('Content-Type', 'text/plain; charset=UTF-8');
+})->whereNumber('quantidade')->name('simular');
+
+Route::get('/manutencao', fn () => response('Sistema em manutenção', 503)
+    ->header('Content-Type', 'text/plain; charset=UTF-8'))->name('manutencao');
+Route::redirect('/inicio', '/', 302)->name('atalho');
+
