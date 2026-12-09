@@ -19,3 +19,78 @@ O projeto parte com **12 rotas**:
 
 c) **Se você precisou terminar algo do sábado, diga o quê.**  
 Não foi necessário completar nenhuma funcionalidade do sábado: lista (`R05`), detalhe (`R06`) e cadastro com sessão (`R08`) já estavam implementados e funcionando em `sabado-letivo/`.
+
+---
+
+## Tarefa 02: lendo o mapa de rotas
+
+a) **As quatro saídas:**
+
+`php artisan route:list --except-vendor --method=POST`
+```text
+  ANY        inicio ......................................... atalho › Illuminate\Routing › RedirectController
+  POST       veiculos ....................................... veiculos.store › VeiculoController@store
+
+                                                             Showing [2] routes
+```
+
+`php artisan route:list --except-vendor --name=veiculos`
+```text
+  GET|HEAD   veiculos ....................................... veiculos.index › VeiculoController@index
+  POST       veiculos ....................................... veiculos.store › VeiculoController@store
+  GET|HEAD   veiculos/json .................................. veiculos.json › VeiculoController@json
+  GET|HEAD   veiculos/novo .................................. veiculos.create › VeiculoController@create
+  GET|HEAD   veiculos/{indice} .............................. veiculos.show › VeiculoController@show
+
+                                                             Showing [5] routes
+```
+
+`php artisan route:list --except-vendor --path=veiculos`
+```text
+  GET|HEAD   veiculos ....................................... veiculos.index › VeiculoController@index
+  POST       veiculos ....................................... veiculos.store › VeiculoController@store
+  GET|HEAD   veiculos/json .................................. veiculos.json › VeiculoController@json
+  GET|HEAD   veiculos/novo .................................. veiculos.create › VeiculoController@create
+  GET|HEAD   veiculos/{indice} .............................. veiculos.show › VeiculoController@show
+
+                                                             Showing [5] routes
+```
+
+`php artisan route:list --except-vendor -v`
+```text
+  GET|HEAD   / .............................................. inicio › routes/web.php:7
+             ⇂ web
+  ANY        inicio ......................................... atalho › Illuminate\Routing › RedirectController
+             ⇂ web
+  GET|HEAD   manutencao ..................................... manutencao › routes/web.php:31
+             ⇂ web
+  GET|HEAD   simular/{quantidade} ........................... simular › routes/web.php:21
+             ⇂ web
+  GET|HEAD   sobre .......................................... sobre › routes/web.php:11
+             ⇂ web
+  GET|HEAD   status ......................................... status › routes/web.php:14
+             ⇂ web
+  GET|HEAD   veiculos ....................................... veiculos.index › VeiculoController@index
+             ⇂ web
+  POST       veiculos ....................................... veiculos.store › VeiculoController@store
+             ⇂ web
+  GET|HEAD   veiculos/json .................................. veiculos.json › VeiculoController@json
+             ⇂ web
+  GET|HEAD   veiculos/novo .................................. veiculos.create › VeiculoController@create
+             ⇂ web
+  GET|HEAD   veiculos/{indice} .............................. veiculos.show › VeiculoController@show
+             ⇂ web
+  GET|HEAD   {fallbackPlaceholder} .......................... routes/web.php:42
+             ⇂ web
+
+                                                             Showing [12] routes
+```
+
+b) **Qual a diferença entre `--name` e `--path`? Dê um exemplo da sua saída em que os dois filtros dão resultados diferentes (ou explique por que deram o mesmo).**  
+O filtro `--name` busca pelo **nome da rota** (definido com `->name(...)`), enquanto `--path` busca pelo **endereço da URL**. No meu projeto, `--name=veiculos` e `--path=veiculos` deram as mesmas 5 rotas porque todas as rotas de veículos usam `veiculos` tanto na URL (`/veiculos...`) quanto no nome (`veiculos.*`). Já na rota de redirecionamento `/inicio`, o endereço é `inicio`, mas o nome é `atalho`: `--name=atalho` encontra essa rota, enquanto `--path=atalho` não encontra nenhuma.
+
+c) **No `-v`, qual middleware aparece nas suas rotas? Que três coisas que você já usou dependem dele? (Pista: sábado, R08.)**  
+Aparece o grupo de middlewares **`web`**. Dele dependem:
+1. **Sessão** (usada para salvar os veículos cadastrados com `session()->push('veiculos', ...)` e mensagens flash `->with('sucesso', ...)`).
+2. **Cookies** (o cookie `laravel-session` identifica a sessão do navegador).
+3. **Proteção CSRF** (valida o token `@csrf` nos envios `POST`).
