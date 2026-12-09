@@ -142,3 +142,23 @@ O `PUT` não chegou à closure porque todas as rotas em `routes/web.php` passam 
 
 c) **Por que o `DELETE` no `/contato` deu um código e o `POST` pelo `curl` deu outro?**  
 No `DELETE`, o roteador do Laravel verificou que `/contato` só aceita `GET` e `POST` (por causa do `Route::match(['get', 'post'], ...)`), então devolveu **405 (Method Not Allowed)** antes mesmo da verificação de CSRF. Já no `POST`, o verbo é aceito pela rota, então a requisição avançou para o middleware `web`, onde foi barrada pela ausência do token CSRF, gerando **419**.
+
+---
+
+## Tarefa 05: parâmetros para o controller
+
+a) **O resultado de `/veiculos/0/simular`, `/veiculos/0/simular/2.5`, `/veiculos/0/simular/2.5?formato=json` e `/veiculos/99/simular/2`:**
+- `/veiculos/0/simular` → `HTTP/1.1 200 OK`, exibe a view `veiculos.simular` com `Uno (Carro · ABC1D23)`, `Horas: 1` e `Total: R$ 5,00`.
+- `/veiculos/0/simular/2.5` → `HTTP/1.1 200 OK`, exibe `Uno (Carro · ABC1D23)`, `Horas: 2.5` e `Total: R$ 12,50`.
+- `/veiculos/0/simular/2.5?formato=json` → `HTTP/1.1 200 OK`, devolve JSON `{"veiculo":"Uno","placa":"ABC1D23","quantidade":2.5,"total":12.5}`.
+- `/veiculos/99/simular/2` → `HTTP/1.1 404 Not Found` (posição 99 não existe na lista, dispara `abort(404)`).
+
+b) **Explique como cada pedaço da URL chegou a cada parâmetro do método. O `Request` é o primeiro parâmetro e não está na URL: de onde ele vem?**  
+Na rota `/veiculos/{indice}/simular/{quantidade?}`, o `{indice}` (ex.: `0`) é validado por `whereNumber('indice')` e entregue pelo Laravel ao parâmetro `int $indice`, e o `{quantidade?}` (ex.: `2.5`) é validado pela expressão regular `[0-9]+(\.[0-9]+)?` e entregue a `float $quantidade` (ou assume `1` quando omitido). Já o `Request $request` não vem da URL: o container de serviços (injeção de dependência) do Laravel cria e injeta automaticamente o objeto da requisição HTTP atual, permitindo ler a query string via `$request->query('formato')`.
+
+c) **Tire o `= 1` do método e acesse `/veiculos/0/simular`. Copie o erro, explique e devolva o valor padrão.**  
+Erro obtido (`HTTP 500`):
+```text
+ArgumentCountError: Too few arguments to function App\Http\Controllers\VeiculoController::simular(), 2 passed in .../ControllerDispatcher.php on line 46 and exactly 3 expected
+```
+Como `{quantidade?}` é opcional na rota, ao acessar `/veiculos/0/simular` a rota casa normalmente, mas o Laravel só passa 2 argumentos (`$request` e `$indice`). Sem o valor padrão `= 1` no método `simular()`, o PHP exige 3 argumentos e lança `ArgumentCountError`. Após o teste, o `= 1` foi devolvido.

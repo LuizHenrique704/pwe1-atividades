@@ -16,3 +16,4 @@ resources/views/nao-encontrada.blade.php
 resources/views/veiculos/index.blade.php
 resources/views/veiculos/show.blade.php
 resources/views/veiculos/create.blade.php
+resources/views/veiculos/simular.blade.php

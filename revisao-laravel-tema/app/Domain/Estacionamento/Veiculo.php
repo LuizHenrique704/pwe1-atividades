@@ -41,10 +41,10 @@ abstract class Veiculo
 
     abstract public function calcularTarifaHora(): float;
 
-    public function calcularValor(int $horas): float
+    public function calcularValor(int|float $horas): float
     {
-        if ($horas < 1) {
-            throw new InvalidArgumentException('A duração deve ser de pelo menos uma hora.');
+        if ($horas <= 0) {
+            throw new InvalidArgumentException('A duração deve ser positiva.');
         }
 
         return $horas * $this->calcularTarifaHora();

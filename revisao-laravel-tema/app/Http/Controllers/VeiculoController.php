@@ -42,7 +42,27 @@ class VeiculoController extends Controller
         $veiculo = $this->itens()[$indice] ?? null;
         abort_if($veiculo === null, 404);
 
-        return view('veiculos.show', ['veiculo' => $veiculo]);
+        return view('veiculos.show', [
+            'indice' => $indice,
+            'veiculo' => $veiculo,
+        ]);
+    }
+
+    public function simular(Request $request, int $indice, float $quantidade = 1)
+    {
+        $veiculo = $this->itens()[$indice] ?? abort(404);
+        $total = $veiculo->calcularValor($quantidade);
+
+        if ($request->query('formato') === 'json') {
+            return response()->json([
+                'veiculo' => $veiculo->getModelo(),
+                'placa' => $veiculo->getPlaca(),
+                'quantidade' => $quantidade,
+                'total' => $total,
+            ]);
+        }
+
+        return view('veiculos.simular', compact('veiculo', 'indice', 'quantidade', 'total'));
     }
 
     public function json()
