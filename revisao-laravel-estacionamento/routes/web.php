@@ -2,14 +2,12 @@
 
 use App\Domain\Estacionamento\Carro;
 use App\Http\Controllers\VeiculoController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('inicio', ['sistema' => 'Estacionamento do Campus', 'tema' => '08 — Estacionamento']);
 })->name('inicio');
-
-Route::get('/sobre', fn () => response('Cadastro de veículos e cálculo de tarifas.', 200)
-    ->header('Content-Type', 'text/plain; charset=UTF-8'))->name('sobre');
 
 Route::get('/status', fn () => [
     'sistema' => 'Estacionamento do Campus',
@@ -28,10 +26,28 @@ Route::get('/simular/{quantidade}', function (string $quantidade) {
         ->header('Content-Type', 'text/plain; charset=UTF-8');
 })->whereNumber('quantidade')->name('simular');
 
-Route::get('/manutencao', fn () => response('Sistema em manutenção', 503)
-    ->header('Content-Type', 'text/plain; charset=UTF-8'))->name('manutencao');
+// --- Tarefa 03 ---
+Route::view('/sobre', 'sobre', ['versao' => '2.0'])->name('sobre');
+Route::view('/manutencao', 'manutencao', [], 503)->name('manutencao');
 Route::redirect('/inicio', '/', 302)->name('atalho');
+Route::permanentRedirect('/frota', '/veiculos');
 
+// --- Tarefa 04 ---
+Route::match(['get', 'post'], '/contato', function (Request $request) {
+    if ($request->isMethod('post')) {
+        $request->validate(['mensagem' => 'required|min:10']);
+
+        return back()->with('sucesso', 'Mensagem recebida!');
+    }
+
+    return view('contato');
+})->name('contato');
+
+Route::any('/eco', function (Request $request) {
+    return ['verbo' => $request->method(), 'dados' => $request->all()];
+});
+
+// --- Rotas de veículos (serão agrupadas na Tarefa 06) ---
 Route::get('/veiculos', [VeiculoController::class, 'index'])->name('veiculos.index');
 Route::get('/veiculos/novo', [VeiculoController::class, 'create'])->name('veiculos.create');
 Route::post('/veiculos', [VeiculoController::class, 'store'])->name('veiculos.store');
