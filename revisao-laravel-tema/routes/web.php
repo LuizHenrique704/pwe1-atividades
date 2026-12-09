@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PaginaController;
 use App\Http\Controllers\VeiculoController;
 use Illuminate\Http\Request;
@@ -43,6 +44,14 @@ Route::controller(VeiculoController::class)
             ->whereNumber('indice')
             ->where('quantidade', '[0-9]+(\.[0-9]+)?')
             ->name('simular');
+    });
+
+Route::prefix('admin')->name('admin.')
+    ->controller(AdminController::class)
+    ->group(function () {
+        Route::get('/', 'painel')->name('painel');
+        Route::post('/limpar', 'limpar')->name('limpar');
+        Route::view('/ajuda', 'admin.ajuda')->name('ajuda');
     });
 
 Route::fallback(fn () => response()->view('nao-encontrada', [], 404));

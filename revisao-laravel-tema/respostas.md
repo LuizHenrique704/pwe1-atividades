@@ -203,3 +203,25 @@ As 6 rotas de `veiculos.*` permaneceram idênticas, provando que o grupo manteve
 
 b) **O que deixou de se repetir no `web.php`? Quantas linhas ele tinha antes e quantas tem agora?**  
 Deixaram de se repetir o controller (`[VeiculoController::class, ...]`), o prefixo de URL (`/veiculos`) e o prefixo de nome (`veiculos.`), além da lógica das closures de `/` e `/contato` que foram movidas para o `PaginaController`. O `routes/web.php` tinha **58 linhas** antes e passou a ter **48 linhas** agora.
+
+---
+
+## Tarefa 07: uma área administrativa
+
+a) **A saída de `php artisan route:list --path=admin`:**
+```text
+  GET|HEAD   admin .......................................... admin.painel › AdminController@painel
+  GET|HEAD   admin/ajuda .................................... admin.ajuda
+  POST       admin/limpar ................................... admin.limpar › AdminController@limpar
+
+                                                             Showing [3] routes
+```
+
+b) **Cadastre dois itens, abra o painel, limpe e abra a lista de novo. O que aconteceu em cada passo?**
+1. **Cadastro de dois veículos (`Onix` carro e `Pop` moto):** ambos foram gravados na chave `'veiculos'` da sessão.
+2. **Abrir `/admin` (painel):** exibiu `Veículos cadastrados na sessão: 2`, com `Carros: 1` e `Motos: 1`.
+3. **Clicar em “Limpar cadastros” (`POST /admin/limpar`):** o método `limpar()` executou `session()->forget('veiculos')`, redirecionou de volta para `/admin` e exibiu a mensagem `Cadastros apagados.` com total `0`.
+4. **Abrir `/veiculos` (lista):** os veículos cadastrados na sessão sumiram da lista, restando apenas os 3 veículos fixos iniciais (`Uno`, `Biz` e `Gol`).
+
+c) **Tire o ponto de `name('admin.')` e rode o `route:list` de novo. O que mudou? O que quebrou no menu? Devolva o ponto.**  
+Sem o ponto (`->name('admin')`), o Laravel concatenou o prefixo diretamente com o nome de cada rota, gerando `adminpainel`, `adminajuda` e `adminlimpar` no `route:list`. Como o menu (`partials/menu.blade.php`) chama `route('admin.painel')`, todas as páginas passaram a quebrar com `Route [admin.painel] not defined.`. Após o teste, o ponto em `name('admin.')` foi devolvido.

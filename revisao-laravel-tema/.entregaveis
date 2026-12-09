@@ -9,6 +9,7 @@ app/Domain/Estacionamento/Carro.php
 app/Domain/Estacionamento/Moto.php
 app/Http/Controllers/PaginaController.php
 app/Http/Controllers/VeiculoController.php
+app/Http/Controllers/AdminController.php
 resources/views/layouts/app.blade.php
 resources/views/partials/menu.blade.php
 resources/views/inicio.blade.php
@@ -20,3 +21,5 @@ resources/views/veiculos/index.blade.php
 resources/views/veiculos/show.blade.php
 resources/views/veiculos/create.blade.php
 resources/views/veiculos/simular.blade.php
+resources/views/admin/painel.blade.php
+resources/views/admin/ajuda.blade.php
