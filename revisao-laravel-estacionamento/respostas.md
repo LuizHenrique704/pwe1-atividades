@@ -229,7 +229,31 @@ GET|HEAD   vagas/{vaga}   vagas.show    VagaController@show
 
 **c)** GET /vagas/create combina com `vagas.show`. O parâmetro recebe “create”, que não existe nas chaves 1 a 3, e o controller usa abort(404). Registrar sete rotas anunciaria operações de escrita que o catálogo não oferece.
 
-## Tarefa 10 — Cache, mapa final e perguntas
+## Tarefa 10 — Cache e mapa final
 
-## Perguntas de revisão (1 a 12)
-```[cite: 4, 15]
+**a)** Com o cache ativo, a nova rota `/prova-cache` retornou HTTP 404. Depois de `route:clear`, retornou HTTP 200. Durante o desenvolvimento, o mapa salvo pode esconder mudanças no arquivo de rotas.
+
+**b)** Dei o nome `veiculos.index` também a `/frota`. O comando `route:cache` respondeu:
+
+```text
+Unable to prepare route [veiculos] for serialization. Another route has already been assigned name [veiculos.index].
+```
+
+Após limpar o cache e antes de desfazer a duplicação, o link Veículos apontou para `http://localhost/frota`. Duas rotas disputavam o mesmo nome. A recusa do cache evita publicar um mapa ambíguo.
+
+**c)** O arquivo inicial registra 12 rotas. O mapa final do web.php contém 21. Restam três closures que são ações HTTP: status, eco e fallback. As funções que delimitam grupos são executadas no registro e não contam como ações. O cadastro passou de /veiculos/novo para /veiculos/create e a antiga simulação fixa deu lugar à simulação por veículo. Os nomes veiculos.index, veiculos.show, veiculos.create e veiculos.store continuam válidos; a simulação passou de simular para veiculos.simular.
+
+**d) Perguntas de revisão**
+
+1. **O que é uma rota?** É uma regra que associa verbo e caminho a uma ação. GET e POST /veiculos têm a mesma URL, mas um consulta a lista e o outro cadastra. O servidor só expõe os arquivos públicos e encaminha as páginas pelo index.php.
+2. **Onde ficam web e API?** routes/web.php registra as páginas com suporte a sessão e formulários. O esqueleto moderno permite habilitar a API quando necessário com `php artisan install:api`, que prepara routes/api.php. O JSON dos veículos já pode ser servido por uma rota web.
+3. **Parâmetro obrigatório e opcional.** {indice} precisa estar presente. {quantidade?} pode faltar, desde que o método consiga ser chamado sem esse argumento. No estacionamento, a duração assume uma hora.
+4. **View e redirect.** A primeira renderiza uma página, como Sobre. O segundo devolve um destino no cabeçalho Location e o navegador faz outra requisição. Uso 302 para o atalho /inicio e 301 para o endereço antigo /frota.
+5. **Any e match.** Any permite os verbos suportados pelo roteador; match restringe a lista, como GET e POST no contato. O POST simples do curl chega à rota mas recebe 419 por faltar a comprovação exigida pela proteção de requisição.
+6. **Nomes e route().** Um nome identifica a ação ao montar links. route('veiculos.show', 0) preenche o índice e produz o endereço do Uno. Posso mudar a URL do cadastro sem reescrever o menu.
+7. **Por que controller?** Cadastro, simulação e consulta envolvem decisões e dados. No controller consigo reutilizar a montagem da lista sem colocar a lógica no mapa de rotas. A rota indica classe e método, diretamente, por grupo ou pelas convenções de resource.
+8. **Do parâmetro até a view.** Em /veiculos/0, show recebe o índice 0 e seleciona o Uno. O retorno da view envia veiculo e indice; o Blade usa esses valores para mostrar o modelo e gerar os links.
+9. **Diretivas Blade.** @extends escolhe layouts.app. @section define titulo e conteudo. @yield abre o espaço correspondente no layout. @include insere partials.menu em todas as páginas que usam esse layout.
+10. **Grupos.** Route::controller compartilha a classe. prefix acrescenta a parte comum do endereço. name concatena o prefixo dos nomes; o ponto em admin. é parte do texto. Isso evita repetir as três partes em cada declaração.
+11. **Resource e geração de classe.** Route::resource registra as sete rotas convencionais do CRUD. make:controller --resource cria a classe com os sete métodos. only seleciona ações e except exclui ações. A classe VagaController mantém apenas index e show.
+12. **Cache.** route:cache prepara um mapa reutilizável para a aplicação iniciar sem reconstruir as definições; route:clear remove esse mapa. No desenvolvimento o mapa antigo esconde mudanças recentes em routes/web.php.
