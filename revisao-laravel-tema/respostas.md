@@ -259,3 +259,32 @@ O problema apareceu agora porque o `Route::resource` cria `veiculos/{indice}` se
 d) **Antes do `Route::pattern`, por que o redirecionamento de `/veiculos/novo` precisava ficar acima do resource? E depois do `Route::pattern`, ainda precisa? Teste mudando a linha de lugar.**  
 Antes do `Route::pattern`, a rota `veiculos/{indice}` aceitava qualquer texto. Se `Route::permanentRedirect('/veiculos/novo', ...)` ficasse abaixo do `resource`, a URL `/veiculos/novo` casaria primeiro com `veiculos/{indice}` (com `$indice = 'novo'`), gerando `TypeError` no `show(int $indice)`.  
 Depois do `Route::pattern('indice', '[0-9]+')`, `{indice}` só aceita dígitos, então `'novo'` não casa com `veiculos/{indice}` e o redirecionamento funciona mesmo abaixo do `resource` (embora mantê-lo acima continue sendo uma boa prática).
+
+---
+
+## Tarefa 09: um segundo resource, só de leitura
+
+a) **`php artisan route:list --name=vagas`:**
+```text
+  GET|HEAD   vagas .......................................... vagas.index › VagaController@index
+  GET|HEAD   vagas/{vaga} ................................... vagas.show › VagaController@show
+
+                                                             Showing [2] routes
+```
+
+b) **Aqui você usou `except`; na Tarefa 08, `only`. Reescreva cada um com o outro método. Quando cada um fica mais curto?**
+- `vagas` com `only`:
+```php
+Route::resource('vagas', VagaController::class)->only(['index', 'show']);
+```
+- `veiculos` com `except`:
+```php
+Route::resource('veiculos', VeiculoController::class)
+    ->except(['edit', 'update', 'destroy'])
+    ->parameters(['veiculos' => 'indice']);
+```
+O `->only([...])` fica mais curto quando queremos **poucas rotas** das 7 (como em `vagas`, com apenas 2 de 7). O `->except([...])` fica mais curto quando queremos a **maioria das rotas** e só precisamos excluir 1, 2 ou 3 delas (como em `veiculos`, com 4 de 7).
+
+c) **Acesse `/vagas/create`: qual rota atendeu? (Veja o `route:list`.) Na Aula 05 (A10), o resource tinha as 7 rotas. Por que não deixar as 7 aqui, com os métodos vazios?**  
+Quem atendeu `/vagas/create` foi a rota **`vagas.show` (`vagas/{vaga}`)**, recebendo `$vaga = 'create'`. Como `'create'` não existe no array de vagas, o `show()` disparou `abort(404)`.  
+Não devemos deixar as 7 rotas com métodos vazios porque rotas como `/vagas/create` ou `/vagas/1/edit` passariam a existir no `route:list` e devolveriam respostas em branco (status 200) ou erros inesperados, enganando quem consome o sistema; com `only`/`except`, só existem as rotas realmente implementadas.
