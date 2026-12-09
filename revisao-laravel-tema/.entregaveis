@@ -7,6 +7,7 @@ routes/web.php
 app/Domain/Estacionamento/Veiculo.php
 app/Domain/Estacionamento/Carro.php
 app/Domain/Estacionamento/Moto.php
+app/Providers/AppServiceProvider.php
 app/Http/Controllers/PaginaController.php
 app/Http/Controllers/VeiculoController.php
 app/Http/Controllers/AdminController.php

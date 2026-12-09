@@ -225,3 +225,37 @@ b) **Cadastre dois itens, abra o painel, limpe e abra a lista de novo. O que aco
 
 c) **Tire o ponto de `name('admin.')` e rode o `route:list` de novo. O que mudou? O que quebrou no menu? Devolva o ponto.**  
 Sem o ponto (`->name('admin')`), o Laravel concatenou o prefixo diretamente com o nome de cada rota, gerando `adminpainel`, `adminajuda` e `adminlimpar` no `route:list`. Como o menu (`partials/menu.blade.php`) chama `route('admin.painel')`, todas as páginas passaram a quebrar com `Route [admin.painel] not defined.`. Após o teste, o ponto em `name('admin.')` foi devolvido.
+
+---
+
+## Tarefa 08: do grupo ao resource
+
+a) **`php artisan route:list --name=veiculos`. Sem o `->parameters`, qual seria o nome do parâmetro? Teste e diga.**
+```text
+  GET|HEAD   veiculos ....................................... veiculos.index › VeiculoController@index
+  POST       veiculos ....................................... veiculos.store › VeiculoController@store
+  GET|HEAD   veiculos/create ................................ veiculos.create › VeiculoController@create
+  GET|HEAD   veiculos/json .................................. veiculos.json › VeiculoController@json
+  GET|HEAD   veiculos/{indice} .............................. veiculos.show › VeiculoController@show
+  GET|HEAD   veiculos/{indice}/simular/{quantidade?} ........ veiculos.simular › VeiculoController@simular
+
+                                                             Showing [6] routes
+```
+Sem o `->parameters(['veiculos' => 'indice'])`, o Laravel usa o singular do nome do recurso e gera **`{veiculo}`** (`veiculos/{veiculo}`).
+
+b) **O link “Cadastrar” do menu continuou funcionando, mesmo com o endereço novo. Por quê? E o `curl -I` de `/veiculos/novo`?**  
+O menu usa `route('veiculos.create')` (nome da rota), e não o endereço fixo `/veiculos/novo`. Como o nome `veiculos.create` foi mantido pelo `Route::resource`, o Laravel passou a gerar `/veiculos/create` automaticamente.  
+Já no `curl -I http://127.0.0.1:8000/veiculos/novo`, a resposta é:
+```text
+HTTP/1.1 301 Moved Permanently
+Location: /veiculos/create
+```
+
+c) **O que apareceu em `/veiculos/abc` antes e depois do `Route::pattern`? Por que o problema apareceu agora, e não no sábado?**  
+- **Antes do `Route::pattern`:** `HTTP 500` com `TypeError: App\Http\Controllers\VeiculoController::show(): Argument #1 ($indice) must be of type int, string given`.
+- **Depois do `Route::pattern('indice', '[0-9]+')`:** `HTTP 404 Not Found` (atendido pela rota `fallback`).
+O problema apareceu agora porque o `Route::resource` cria `veiculos/{indice}` sem restrição de número, então `"abc"` casava com `{indice}` e chegava ao método `show(int $indice)`. No sábado (e até a Tarefa 07), a rota tinha `->whereNumber('indice')`, que barrava `"abc"` antes de chamar o controller.
+
+d) **Antes do `Route::pattern`, por que o redirecionamento de `/veiculos/novo` precisava ficar acima do resource? E depois do `Route::pattern`, ainda precisa? Teste mudando a linha de lugar.**  
+Antes do `Route::pattern`, a rota `veiculos/{indice}` aceitava qualquer texto. Se `Route::permanentRedirect('/veiculos/novo', ...)` ficasse abaixo do `resource`, a URL `/veiculos/novo` casaria primeiro com `veiculos/{indice}` (com `$indice = 'novo'`), gerando `TypeError` no `show(int $indice)`.  
+Depois do `Route::pattern('indice', '[0-9]+')`, `{indice}` só aceita dígitos, então `'novo'` não casa com `veiculos/{indice}` e o redirecionamento funciona mesmo abaixo do `resource` (embora mantê-lo acima continue sendo uma boa prática).
