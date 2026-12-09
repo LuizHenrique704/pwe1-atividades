@@ -1,58 +1,100 @@
 <?php
 
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
 use App\Domain\Estacionamento\Carro;
-use App\Http\Controllers\VeiculoController;
+use App\Domain\Estacionamento\Moto;
+use App\Domain\Estacionamento\Veiculo;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
+use InvalidArgumentException;
 
-Route::get('/', function () {
-    return view('inicio', ['sistema' => 'Estacionamento do Campus', 'tema' => '08 — Estacionamento']);
-})->name('inicio');
-
-Route::get('/status', fn () => [
-    'sistema' => 'Estacionamento do Campus',
-    'tema' => '08 — Estacionamento',
-    'autor' => 'Luiz Henrique de Sousa Vieira',
-    'versao' => '1.0',
-])->name('status');
-
-Route::get('/simular/{quantidade}', function (string $quantidade) {
-    $horas = filter_var(ltrim($quantidade, '0') ?: '0', FILTER_VALIDATE_INT);
-    abort_if($horas === false || $horas < 1, 422, 'Informe uma quantidade positiva de horas.');
-    $carro = new Carro('ABC1D23', 'Uno');
-    $valor = number_format($carro->calcularValor($horas), 2, ',', '.');
-
-    return response("{$horas} h com o Uno custam R$ {$valor}.")
-        ->header('Content-Type', 'text/plain; charset=UTF-8');
-})->whereNumber('quantidade')->name('simular');
-
-// --- Tarefa 03 ---
-Route::view('/sobre', 'sobre', ['versao' => '2.0'])->name('sobre');
-Route::view('/manutencao', 'manutencao', [], 503)->name('manutencao');
-Route::redirect('/inicio', '/', 302)->name('atalho');
-Route::permanentRedirect('/frota', '/veiculos');
-
-// --- Tarefa 04 ---
-Route::match(['get', 'post'], '/contato', function (Request $request) {
-    if ($request->isMethod('post')) {
-        $request->validate(['mensagem' => 'required|min:10']);
-
-        return back()->with('sucesso', 'Mensagem recebida!');
+class VeiculoController extends Controller
+{
+    private function criar(array $dados): Veiculo
+    {
+        return match ($dados['tipo']) {
+            'carro' => new Carro($dados['placa'], $dados['modelo']),
+            'moto' => new Moto($dados['placa'], $dados['modelo']),
+        };
     }
 
-    return view('contato');
-})->name('contato');
+    private function itens(): array
+    {
+        $fixos = [
+            new Carro('ABC1D23', 'Uno'),
+            new Moto('XYZ4E56', 'Biz'),
+            new Carro('DEF2345', 'Gol'),
+        ];
+        $cadastrados = array_map(fn (array $dados) => $this->criar($dados), session('veiculos', []));
 
-Route::any('/eco', function (Request $request) {
-    return ['verbo' => $request->method(), 'dados' => $request->all()];
-});
+        return array_merge($fixos, $cadastrados);
+    }
 
-// --- Rotas de veículos (serão agrupadas na Tarefa 06) ---
-Route::get('/veiculos', [VeiculoController::class, 'index'])->name('veiculos.index');
-Route::get('/veiculos/novo', [VeiculoController::class, 'create'])->name('veiculos.create');
-Route::post('/veiculos', [VeiculoController::class, 'store'])->name('veiculos.store');
-Route::get('/veiculos/json', [VeiculoController::class, 'json'])->name('veiculos.json');
-Route::get('/veiculos/{indice}', [VeiculoController::class, 'show'])
-    ->whereNumber('indice')->name('veiculos.show');
+    public function index()
+    {
+        return view('veiculos.index', ['veiculos' => $this->itens()]);
+    }
 
-Route::fallback(fn () => response()->view('nao-encontrada', [], 404));
+    public function show(int $indice)
+    {
+        $veiculo = $this->itens()[$indice] ?? null;
+        abort_if($veiculo === null, 404);
+
+        return view('veiculos.show', ['veiculo' => $veiculo, 'indice' => $indice]);
+    }
+
+    public function simular(Request $request, int $indice, float $quantidade = 1)
+    {
+        $veiculo = $this->itens()[$indice] ?? abort(404);
+        $total = $veiculo->calcularValor($quantidade);
+
+        if ($request->query('formato') === 'json') {
+            return response()->json([
+                'veiculo' => $veiculo->getModelo(),
+                'placa' => $veiculo->getPlaca(),
+                'quantidade' => $quantidade,
+                'total' => $total,
+            ]);
+        }
+
+        return view('veiculos.simular', compact('veiculo', 'indice', 'quantidade', 'total'));
+    }
+
+    public function json()
+    {
+        return response()->json(array_map(fn (Veiculo $v) => $v->paraArray(), $this->itens()));
+    }
+
+    public function create()
+    {
+        return view('veiculos.create');
+    }
+
+    public function store(Request $request)
+    {
+        $dados = $request->validate([
+            'tipo' => 'required|string|in:carro,moto',
+            'modelo' => 'required|string|max:80',
+            'placa' => 'required|string|size:7',
+        ], [
+            'required' => 'Preencha este campo.',
+            'placa.size' => 'A placa deve ter sete caracteres.',
+            'tipo.in' => 'Escolha carro ou moto.',
+            'modelo.max' => 'Use até 80 caracteres.',
+        ]);
+
+        try {
+            $veiculo = $this->criar($dados);
+        } catch (InvalidArgumentException $erro) {
+            // Tipo, presença e comprimento já passaram pela validação do formulário.
+            return back()->withErrors(['placa' => $erro->getMessage()])->withInput();
+        }
+
+        $request->session()->push('veiculos', $veiculo->paraArray());
+
+        return redirect()->route('veiculos.index')
+            ->with('sucesso', $veiculo->getModelo().' cadastrado com sucesso!');
+    }
+}

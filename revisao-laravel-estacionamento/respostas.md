@@ -82,8 +82,67 @@ Proteção CSRF (@csrf): validar o token de segurança no envio do formulário P
 Erros de validação e dados antigos (@error e old()): compartilhar os erros de validação na sessão (ShareErrorsFromSession) quando o formulário falha e redireciona de volta.
 
 ## Tarefa 03 — Route::view e redirecionamento permanente
+
+- **a) Saídas de `curl -I` e diferença entre 301 e 302:**
+  - `/frota`:
+    ```text
+    HTTP/1.1 301 Moved Permanently
+    Location: /veiculos
+    ```
+  - `/inicio`:
+    ```text
+    HTTP/1.1 302 Found
+    Location: /
+    ```
+  - **Diferença:** O código **301 (Moved Permanently)** indica mudança definitiva de endereço — navegadores armazenam o redirecionamento em cache e mecanismos de busca transferem a indexação para a nova URL. O código **302 (Found)** indica redirecionamento temporário — o navegador continua consultando a URL original nas próximas requisições.
+  - **Por que `/frota` merece 301:** Porque `/frota` representa um endereço antigo/legado que foi substituído definitivamente por `/veiculos` na estrutura do sistema.
+
+- **b) Saída de `curl -i` para `/manutencao` e o que mudou:**
+  - ```text
+    HTTP/1.1 503 Service Unavailable
+    Content-Type: text/html; charset=utf-8
+    ```
+  - **O que mudou em relação ao sábado:** O status HTTP continua sendo **503**, mas o `Content-Type` mudou de `text/plain` (texto puro retornado pela closure) para `text/html; charset=utf-8`, entregando uma página HTML completa renderizada pelo Blade com o layout do sistema.
+
+- **c) Quando usar `Route::view` e quando usar um controller:**
+  - **`Route::view`:** Deve ser usado para páginas estáticas ou institucionais que apenas exibem uma template Blade, no máximo recebendo dados fixos simples na própria rota (como `/sobre` e `/manutencao`), sem lógica de negócio.
+  - **Controller:** Deve ser usado quando a rota exige processamento dinâmico antes de
 ## Tarefa 04 — Uma rota, vários verbos
+
+- **a) Testes em `/contato` (navegador e `curl`):**
+  - **Navegador:** Ao enviar o formulário vazio, a validação bloqueia o envio e exibe a mensagem de erro abaixo do campo (`O campo mensagem é obrigatório.`). Ao preencher 10 ou mais caracteres e enviar, a página redireciona de volta e exibe a mensagem flash `Mensagem recebida!`.
+  - **`curl -i -X DELETE http://127.0.0.1:8000/contato`:** `HTTP/1.1 405 Method Not Allowed`
+  - **`curl -i -X POST http://127.0.0.1:8000/contato`:** `HTTP/1.1 419 Page Expired`
+
+- **b) Saídas em `/eco` e por que o `PUT` não chegou à closure:**
+  - **`curl -i "http://127.0.0.1:8000/eco?x=1"`:**
+    ```text
+    HTTP/1.1 200 OK
+    {"verbo":"GET","dados":{"x":"1"}}
+    ```
+  - **`curl -i -X PUT http://127.0.0.1:8000/eco`:**
+    ```text
+    HTTP/1.1 419 Page Expired
+    ```
+  - **Por que o `PUT` não chegou à closure:** Embora `Route::any` aceite qualquer verbo HTTP no roteamento, todas as rotas de `routes/web.php` passam pelo grupo de middleware `web`, que ativa a verificação de token **CSRF** para métodos que alteram estado (`POST`, `PUT`, `PATCH`, `DELETE`). Como o `curl` não enviou token CSRF nem sessão válida, o middleware interrompeu a requisição com `419` antes de executar a closure.
+
+- **c) Por que `DELETE` deu `405` e `POST` deu `419`:**
+  - O **`DELETE`** falhou ainda na camada de **roteamento**: como `/contato` foi registrada com `Route::match(['get', 'post'], ...)`, o verbo `DELETE` não é permitido para essa URI e o Laravel devolve **`405 Method Not Allowed`** antes mesmo de rodar os middlewares da rota.
+  - O **`POST`** é um verbo permitido na definição da rota, então o roteador aceitou a requisição e a entregou ao grupo de middleware `web`, onde a validação do token CSRF falhou e retornou **`419 Page Expired`**.
+  
 ## Tarefa 05 — Parâmetros para o controller
+
+- **a) Resultados das quatro URLs testadas:**
+  - `/veiculos/0/simular` → `200 OK`, exibindo a simulação do Uno com `1 h` (padrão) e total de `R$ 5,00`.
+  - `/veiculos/0/simular/2.5` → `200 OK`, exibindo a simulação do Uno com `2.5 h` e total de `R$ 12,50`.
+  - `/veiculos/0/simular/2.5?formato=json` → `200 OK` com JSON `{"veiculo":"Uno","placa":"ABC1D23","quantidade":2.5,"total":12.5}`.
+  - `/veiculos/99/simular/2` → `404 Not Found` (`abort(404)` disparado por não haver veículo no índice `99`).
+- **b) Como os parâmetros chegam ao método e de onde vem o `Request`:**
+  - Os segmentos `{indice}` e `{quantidade?}` da URL são extraídos pelo roteador e entregues posicionalmente aos parâmetros `int $indice` e `float $quantidade` (que assume `1` quando omitido).
+  - O `Request $request` não vem da URL: ele é injetado automaticamente pelo Service Container do Laravel (injeção de dependência pelo type-hint `Illuminate\Http\Request`), dando acesso à query string `?formato=json`.
+- **c) Erro ao remover o valor padrão `= 1`:**
+  - Mensagem: `ArgumentCountError: Too few arguments to function App\Http\Controllers\VeiculoController::simular(), 2 passed ... and exactly 3 expected`.
+  - Isso acontece porque `{quantidade?}` na rota é opcional — quando a URL `/veiculos/0/simular` é acessada sem o último segmento, o Laravel chama `simular` passando apenas `$request` e `$indice`, mas o PHP exige 3 argumentos obrigatórios se não houver valor padrão na assinatura.
 ## Tarefa 06 — Agrupando as rotas
 ## Tarefa 07 — Uma área administrativa
 ## Tarefa 08 — Do grupo ao resource

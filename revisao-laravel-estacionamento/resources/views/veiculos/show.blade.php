@@ -6,7 +6,10 @@
 <p>Tarifa por hora: R$ {{ number_format($veiculo->calcularTarifaHora(), 2, ',', '.') }}</p>
 <ul>
     @foreach ([1, 2, 5] as $horas)
-        <li>{{ $horas }} h: R$ {{ number_format($veiculo->calcularValor($horas), 2, ',', '.') }}</li>
+        <li>
+            {{ $horas }} h: R$ {{ number_format($veiculo->calcularValor($horas), 2, ',', '.') }} —
+            <a href="{{ route('veiculos.simular', ['indice' => $indice, 'quantidade' => $horas]) }}">Simular</a>
+        </li>
     @endforeach
 </ul>
 @endsection
