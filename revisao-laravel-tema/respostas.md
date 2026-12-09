@@ -162,3 +162,44 @@ Erro obtido (`HTTP 500`):
 ArgumentCountError: Too few arguments to function App\Http\Controllers\VeiculoController::simular(), 2 passed in .../ControllerDispatcher.php on line 46 and exactly 3 expected
 ```
 Como `{quantidade?}` é opcional na rota, ao acessar `/veiculos/0/simular` a rota casa normalmente, mas o Laravel só passa 2 argumentos (`$request` e `$indice`). Sem o valor padrão `= 1` no método `simular()`, o PHP exige 3 argumentos e lança `ArgumentCountError`. Após o teste, o `= 1` foi devolvido.
+
+---
+
+## Tarefa 06: agrupando as rotas
+
+a) **A saída do `git diff --no-index`. Quais linhas mudaram e por quê? (Se o grupo dos veículos estiver certo, as rotas dele não mudam.)**
+```diff
+diff --git a/rotas-t05.txt b/rotas-t06.txt
+index 5df4ced..d3e3ef0 100644
+--- a/rotas-t05.txt
++++ b/rotas-t06.txt
+@@ -1,19 +1,19 @@
+ 
+-  GET|HEAD   / .......................................................... inicio › routes/web.php:7
++  GET|HEAD   / .......................................................... inicio › PaginaController@inicio
+   ANY        catalogo ................................................. Illuminate\Routing › RedirectController
+-  GET|POST|HEAD contato ............................................... contato › routes/web.php:28
+-  ANY        eco ...................................................... routes/web.php:43
++  GET|POST|HEAD contato ............................................... contato › PaginaController@contato
++  ANY        eco ...................................................... routes/web.php:30
+   ANY        inicio ................................................... atalho › Illuminate\Routing › RedirectController
+   GET|HEAD   manutencao ............................................... manutencao
+   GET|HEAD   sobre .................................................... sobre
+-  GET|HEAD   status ................................................... status › routes/web.php:17
++  GET|HEAD   status ................................................... status › routes/web.php:19
+   GET|HEAD   veiculos ................................................. veiculos.index › VeiculoController@index
+   POST       veiculos ................................................. veiculos.store › VeiculoController@store
+   GET|HEAD   veiculos/json ............................................ veiculos.json › VeiculoController@json
+   GET|HEAD   veiculos/novo ............................................ veiculos.create › VeiculoController@create
+   GET|HEAD   veiculos/{indice} ........................................ veiculos.show › VeiculoController@show
+   GET|HEAD   veiculos/{indice}/simular/{quantidade?} .................. veiculos.simular › VeiculoController@simular
+-  GET|HEAD   {fallbackPlaceholder} .................................... routes/web.php:58
++  GET|HEAD   {fallbackPlaceholder} .................................... routes/web.php:48
+```
+Mudaram apenas:
+- `/` e `/contato`, que deixaram de ser closures em `routes/web.php` e passaram a apontar para `PaginaController@inicio` e `PaginaController@contato`.
+- Os números de linha das closures restantes (`/eco`, `/status` e fallback), porque o arquivo `routes/web.php` diminuiu.
+As 6 rotas de `veiculos.*` permaneceram idênticas, provando que o grupo manteve os mesmos endereços, verbos, nomes e ações.
+
+b) **O que deixou de se repetir no `web.php`? Quantas linhas ele tinha antes e quantas tem agora?**  
+Deixaram de se repetir o controller (`[VeiculoController::class, ...]`), o prefixo de URL (`/veiculos`) e o prefixo de nome (`veiculos.`), além da lógica das closures de `/` e `/contato` que foram movidas para o `PaginaController`. O `routes/web.php` tinha **58 linhas** antes e passou a ter **48 linhas** agora.
