@@ -9,6 +9,8 @@ app/Http/Controllers/VeiculoController.php
 resources/views/layouts/app.blade.php
 resources/views/partials/menu.blade.php
 resources/views/inicio.blade.php
+resources/views/sobre.blade.php
+resources/views/manutencao.blade.php
 resources/views/nao-encontrada.blade.php
 resources/views/veiculos/index.blade.php
 resources/views/veiculos/show.blade.php

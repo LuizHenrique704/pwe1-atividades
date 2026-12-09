@@ -94,3 +94,33 @@ Aparece o grupo de middlewares **`web`**. Dele dependem:
 1. **Sessão** (usada para salvar os veículos cadastrados com `session()->push('veiculos', ...)` e mensagens flash `->with('sucesso', ...)`).
 2. **Cookies** (o cookie `laravel-session` identifica a sessão do navegador).
 3. **Proteção CSRF** (valida o token `@csrf` nos envios `POST`).
+
+---
+
+## Tarefa 03: `Route::view` e redirecionamento permanente
+
+a) **`curl -I` de `/catalogo` e de `/inicio` (o 302 do sábado): primeira linha e `Location`. Qual a diferença entre os dois códigos? Por que `/catalogo` merece um 301?**
+
+`/catalogo`:
+```text
+HTTP/1.1 301 Moved Permanently
+Location: /veiculos
+```
+
+`/inicio`:
+```text
+HTTP/1.1 302 Found
+Location: /
+```
+
+O código **302** indica um redirecionamento temporário (um atalho conveniente para `/` sem substituir o endereço antigo definitivamente). Já o **301** indica que o endereço mudou de forma permanente; navegadores e buscadores guardam essa mudança e passam a apontar diretamente para `/veiculos`. Como `/catalogo` é um endereço antigo substituído em definitivo pela lista de veículos, o 301 é o mais adequado.
+
+b) **`curl -i` de `/manutencao`: primeira linha e `Content-Type`. O que mudou em relação ao sábado?**
+```text
+HTTP/1.1 503 Service Unavailable
+Content-Type: text/html; charset=utf-8
+```
+No sábado, `/manutencao` usava uma closure que devolvia texto puro (`Content-Type: text/plain; charset=UTF-8`). Agora, usando `Route::view('/manutencao', 'manutencao', [], 503)`, o Laravel entrega uma página HTML completa usando o layout e o menu do sistema (`Content-Type: text/html; charset=utf-8`), mantendo o status `503`.
+
+c) **Quando usar `Route::view` e quando é preciso um controller?**  
+`Route::view` deve ser usado em páginas fixas ou que recebem apenas dados estáticos simples (como `/sobre` ou `/manutencao`). Quando a página precisa buscar dados na sessão ou no banco, validar entradas, fazer cálculos ou decidir qual resposta devolver, é necessário usar um controller.

@@ -8,8 +8,11 @@ Route::get('/', function () {
     return view('inicio', ['sistema' => 'Estacionamento do Campus', 'tema' => '08 — Estacionamento']);
 })->name('inicio');
 
-Route::get('/sobre', fn () => response('Cadastro de veículos e cálculo de tarifas.', 200)
-    ->header('Content-Type', 'text/plain; charset=UTF-8'))->name('sobre');
+Route::view('/sobre', 'sobre', [
+    'versao' => '2.0',
+    'tarifaCarro' => 'R$ 5,00/h',
+    'tarifaMoto' => 'R$ 3,00/h',
+])->name('sobre');
 
 Route::get('/status', fn () => [
     'sistema' => 'Estacionamento do Campus',
@@ -28,9 +31,9 @@ Route::get('/simular/{quantidade}', function (string $quantidade) {
         ->header('Content-Type', 'text/plain; charset=UTF-8');
 })->whereNumber('quantidade')->name('simular');
 
-Route::get('/manutencao', fn () => response('Sistema em manutenção', 503)
-    ->header('Content-Type', 'text/plain; charset=UTF-8'))->name('manutencao');
+Route::view('/manutencao', 'manutencao', [], 503)->name('manutencao');
 Route::redirect('/inicio', '/', 302)->name('atalho');
+Route::permanentRedirect('/catalogo', '/veiculos');
 
 Route::get('/veiculos', [VeiculoController::class, 'index'])->name('veiculos.index');
 Route::get('/veiculos/novo', [VeiculoController::class, 'create'])->name('veiculos.create');
