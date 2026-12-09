@@ -1,10 +1,10 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PaginaController;
 use App\Http\Controllers\VeiculoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AdminController;
 
 Route::controller(PaginaController::class)->group(function () {
     Route::get('/', 'inicio')->name('inicio');
@@ -31,18 +31,20 @@ Route::controller(VeiculoController::class)
     ->prefix('veiculos')
     ->name('veiculos.')
     ->group(function () {
-        Route::get('/', 'index')->name('index');
         Route::get('/json', 'json')->name('json');
-        Route::get('/novo', 'create')->name('create');
-        Route::post('/', 'store')->name('store');
-        Route::get('/{indice}', 'show')->whereNumber('indice')->name('show');
         Route::get('/{indice}/simular/{quantidade?}', 'simular')
             ->whereNumber('indice')
             ->where('quantidade', '[0-9]+(\.[0-9]+)?')
             ->name('simular');
     });
 
-    Route::prefix('admin')->name('admin.')
+Route::permanentRedirect('/veiculos/novo', '/veiculos/create');
+
+Route::resource('veiculos', VeiculoController::class)
+    ->only(['index', 'create', 'store', 'show'])
+    ->parameters(['veiculos' => 'indice']);
+
+Route::prefix('admin')->name('admin.')
     ->controller(AdminController::class)
     ->group(function () {
         Route::get('/', 'painel')->name('painel');

@@ -181,6 +181,40 @@ No route:list --path=admin, os nomes das rotas perderam o separador e ficaram co
 Ao abrir o site no navegador, o menu lançou RouteNotFoundException: Route [admin.painel] not defined, pois route('admin.painel') procura pelo nome com ponto.
 
 ## Tarefa 08 — Do grupo ao resource
+
+- **a) Saída de `php artisan route:list --name=veiculos` e efeito de remover `->parameters()`:**
+  ```text
+  GET|HEAD   veiculos ............................. veiculos.index › VeiculoController@index
+  POST       veiculos ............................. veiculos.store › VeiculoController@store
+  GET|HEAD   veiculos/create .................... veiculos.create › VeiculoController@create
+  GET|HEAD   veiculos/json .......................... veiculos.json › VeiculoController@json
+  GET|HEAD   veiculos/{indice} ...................... veiculos.show › VeiculoController@show
+  GET|HEAD   veiculos/{indice}/simular/{quantidade?}  veiculos.simular › VeiculoController@simular
+
+  Sem o ->parameters(['veiculos' => 'indice']), o Laravel singulariza automaticamente o nome do recurso para {veiculo} (gerando veiculos/{veiculo}).
+
+  b) Link "Cadastrar" no menu e curl -I /veiculos/novo:
+
+O link "Cadastrar" continuou funcionando sem alteração na view porque usa route('veiculos.create'), que resolve dinamicamente o novo endereço /veiculos/create.
+
+Saída de curl -I http://127.0.0.1:8000/veiculos/novo:
+HTTP/1.1 301 Moved Permanently
+Location: /veiculos/create
+
+c) Resultado de /veiculos/abc antes e depois do Route::pattern:
+
+Antes: retornou HTTP/1.1 500 Internal Server Error (TypeError: VeiculoController::show(): Argument #1 ($indice) must be of type int, string given), pois {indice} aceitava texto e passava "abc" para o controller.
+
+Depois: retornou HTTP/1.1 404 Not Found (tratado pelo Route::fallback), pois Route::pattern('indice', '[0-9]+') restringe o parâmetro apenas a dígitos.
+
+Por que aconteceu agora e não no sábado: No sábado, a rota show tinha ->whereNumber('indice') declarado manualmente; ao trocar por Route::resource, a restrição local deixou de existir até ser configurada globalmente com Route::pattern.
+
+d) Posição do redirecionamento /veiculos/novo em relação ao resource:
+
+Antes do Route::pattern: precisava ficar acima do Route::resource porque veiculos/{indice} capturava "novo" como string antes de alcançar o redirecionamento.
+
+Depois do Route::pattern: não precisa mais ficar acima — movendo para baixo do resource, curl -I /veiculos/novo continuou retornando 301 Moved Permanently, pois "novo" não casa com [0-9]+ e a rota show é ignorada.
+
 ## Tarefa 09 — Um segundo resource, só de leitura
 ## Tarefa 10 — Cache, mapa final e perguntas
 
