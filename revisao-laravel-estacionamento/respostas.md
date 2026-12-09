@@ -129,7 +129,7 @@ Erros de validação e dados antigos (@error e old()): compartilhar os erros de 
 - **c) Por que `DELETE` deu `405` e `POST` deu `419`:**
   - O **`DELETE`** falhou ainda na camada de **roteamento**: como `/contato` foi registrada com `Route::match(['get', 'post'], ...)`, o verbo `DELETE` não é permitido para essa URI e o Laravel devolve **`405 Method Not Allowed`** antes mesmo de rodar os middlewares da rota.
   - O **`POST`** é um verbo permitido na definição da rota, então o roteador aceitou a requisição e a entregou ao grupo de middleware `web`, onde a validação do token CSRF falhou e retornou **`419 Page Expired`**.
-  
+
 ## Tarefa 05 — Parâmetros para o controller
 
 - **a) Resultados das quatro URLs testadas:**
@@ -144,6 +144,19 @@ Erros de validação e dados antigos (@error e old()): compartilhar os erros de 
   - Mensagem: `ArgumentCountError: Too few arguments to function App\Http\Controllers\VeiculoController::simular(), 2 passed ... and exactly 3 expected`.
   - Isso acontece porque `{quantidade?}` na rota é opcional — quando a URL `/veiculos/0/simular` é acessada sem o último segmento, o Laravel chama `simular` passando apenas `$request` e `$indice`, mas o PHP exige 3 argumentos obrigatórios se não houver valor padrão na assinatura.
 ## Tarefa 06 — Agrupando as rotas
+- **a) Saída do `git diff` entre o mapa de rotas e o que mudou:**
+  ```diff
+  -  GET|HEAD   / .................................................... inicio › routes/web.php:8
+  -  GET|POST|HEAD contato ......................................... contato › routes/web.php:36
+  +  GET|HEAD   / .................................................... inicio › PaginaController@inicio
+  +  GET|POST|HEAD contato ......................................... contato › PaginaController@contato
+  Mudaram apenas as ações das rotas / (inicio) e /contato (contato), que deixaram de ser closures declaradas em routes/web.php e passaram a apontar para PaginaController@inicio e PaginaController@contato. Todas as rotas de veiculos mantiveram os mesmos verbos HTTP, caminhos, nomes e ações.
+
+- **b) O que deixou de se repetir e contagem de linhas de routes/web.php:
+
+Deixaram de se repetir a classe VeiculoController::class, o prefixo de URL /veiculos e o prefixo de nome veiculos. nas 6 rotas de veículos, além de PaginaController::class nas rotas institucionais.
+
+Linhas do routes/web.php: 99 linhas antes → 43 linhas depois.
 ## Tarefa 07 — Uma área administrativa
 ## Tarefa 08 — Do grupo ao resource
 ## Tarefa 09 — Um segundo resource, só de leitura
