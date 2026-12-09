@@ -214,8 +214,21 @@ d) Posição do redirecionamento /veiculos/novo em relação ao resource:
 Antes do Route::pattern: precisava ficar acima do Route::resource porque veiculos/{indice} capturava "novo" como string antes de alcançar o redirecionamento.
 
 Depois do Route::pattern: não precisa mais ficar acima — movendo para baixo do resource, curl -I /veiculos/novo continuou retornando 301 Moved Permanently, pois "novo" não casa com [0-9]+ e a rota show é ignorada.
+```
 
-## Tarefa 09 — Um segundo resource, só de leitura
+## Tarefa 09 — Vagas somente para consulta
+
+**a)** Mapa de `php artisan route:list --name=vagas` previsto pela declaração do resource:
+
+```text
+GET|HEAD   vagas          vagas.index   VagaController@index
+GET|HEAD   vagas/{vaga}   vagas.show    VagaController@show
+```
+
+**b)** Para criar as mesmas quatro rotas de veículos com a outra forma, uso `->except(['edit', 'update', 'destroy'])`, mantendo o `parameters`. Para vagas, basta `->only(['index', 'show'])`. Escolho a forma que deixa mais claro o conjunto permitido; neste caso, only é mais curto para vagas.
+
+**c)** GET /vagas/create combina com `vagas.show`. O parâmetro recebe “create”, que não existe nas chaves 1 a 3, e o controller usa abort(404). Registrar sete rotas anunciaria operações de escrita que o catálogo não oferece.
+
 ## Tarefa 10 — Cache, mapa final e perguntas
 
 ## Perguntas de revisão (1 a 12)
