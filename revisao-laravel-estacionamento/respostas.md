@@ -158,6 +158,28 @@ Deixaram de se repetir a classe VeiculoController::class, o prefixo de URL /veic
 
 Linhas do routes/web.php: 99 linhas antes → 43 linhas depois.
 ## Tarefa 07 — Uma área administrativa
+- **a) Saída de `php artisan route:list --path=admin`:**
+  ```text
+  GET|HEAD   admin .......................... admin.painel › AdminController@painel
+  GET|HEAD   admin/ajuda ............................................. admin.ajuda
+  POST       admin/limpar ................... admin.limpar › AdminController@limpar
+
+- **b) Fluxo de cadastro, painel, limpeza e listagem:
+
+Cadastro de dois itens: Ao cadastrar dois veículos em /veiculos/novo (um carro e uma moto), ambos foram salvos na chave veiculos da sessão e passaram a ser exibidos na listagem /veiculos junto aos 3 veículos fixos.
+
+Abertura do painel (/admin): O painel mostrou o total de 2 veículos cadastrados na sessão e a divisão por tipo (Carro: 1, Moto: 1).
+
+Limpeza (POST /admin/limpar): Ao clicar em "Limpar cadastros", session()->forget('veiculos') apagou os registros temporários e redirecionou de volta para /admin com a mensagem Cadastros apagados. e total 0.
+
+Reabertura da lista (/veiculos): A listagem voltou a mostrar apenas os 3 veículos fixos iniciais (Uno, Biz e Gol).
+
+- **c) Efeito de remover o ponto em name('admin.'):
+
+No route:list --path=admin, os nomes das rotas perderam o separador e ficaram concatenados como adminpainel, adminlimpar e adminajuda.
+
+Ao abrir o site no navegador, o menu lançou RouteNotFoundException: Route [admin.painel] not defined, pois route('admin.painel') procura pelo nome com ponto.
+
 ## Tarefa 08 — Do grupo ao resource
 ## Tarefa 09 — Um segundo resource, só de leitura
 ## Tarefa 10 — Cache, mapa final e perguntas
