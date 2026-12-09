@@ -2,6 +2,7 @@
 
 use App\Domain\Estacionamento\Carro;
 use App\Http\Controllers\VeiculoController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -34,6 +35,25 @@ Route::get('/simular/{quantidade}', function (string $quantidade) {
 Route::view('/manutencao', 'manutencao', [], 503)->name('manutencao');
 Route::redirect('/inicio', '/', 302)->name('atalho');
 Route::permanentRedirect('/catalogo', '/veiculos');
+
+Route::match(['get', 'post'], '/contato', function (Request $request) {
+    if ($request->isMethod('post')) {
+        $request->validate([
+            'mensagem' => 'required|min:10',
+        ], [
+            'mensagem.required' => 'Preencha a mensagem.',
+            'mensagem.min' => 'A mensagem deve ter pelo menos 10 caracteres.',
+        ]);
+
+        return back()->with('sucesso', 'Mensagem recebida!');
+    }
+
+    return view('contato');
+})->name('contato');
+
+Route::any('/eco', function (Request $request) {
+    return ['verbo' => $request->method(), 'dados' => $request->all()];
+});
 
 Route::get('/veiculos', [VeiculoController::class, 'index'])->name('veiculos.index');
 Route::get('/veiculos/novo', [VeiculoController::class, 'create'])->name('veiculos.create');

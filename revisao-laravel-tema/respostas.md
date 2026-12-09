@@ -124,3 +124,21 @@ No sábado, `/manutencao` usava uma closure que devolvia texto puro (`Content-Ty
 
 c) **Quando usar `Route::view` e quando é preciso um controller?**  
 `Route::view` deve ser usado em páginas fixas ou que recebem apenas dados estáticos simples (como `/sobre` ou `/manutencao`). Quando a página precisa buscar dados na sessão ou no banco, validar entradas, fazer cálculos ou decidir qual resposta devolver, é necessário usar um controller.
+
+---
+
+## Tarefa 04: uma rota, vários verbos
+
+a) **No navegador: o envio vazio e um envio certo no `/contato`. Pelo terminal: `curl -i -X DELETE` e `curl -i -X POST` no `/contato` (primeira linha de cada).**
+- **Envio vazio:** o formulário retornou com a mensagem de validação `Preencha a mensagem.` exibida em `<small class="erro">`.
+- **Envio certo (mensagem com 10 ou mais caracteres):** redirecionou de volta para `/contato` exibindo a mensagem de sucesso `Mensagem recebida!`.
+- **`curl -i -X DELETE http://127.0.0.1:8000/contato`:** `HTTP/1.1 405 Method Not Allowed`
+- **`curl -i -X POST http://127.0.0.1:8000/contato`:** `HTTP/1.1 419 unknown status`
+
+b) **`curl -i "http://127.0.0.1:8000/eco?x=1"` e `curl -i -X PUT http://127.0.0.1:8000/eco`. Se o `any` aceita todos os verbos, por que o `PUT` não chegou à closure?**
+- **`GET /eco?x=1`:** `HTTP/1.1 200 OK` com corpo `{"verbo":"GET","dados":{"x":"1"}}`.
+- **`PUT /eco`:** `HTTP/1.1 419 unknown status`.
+O `PUT` não chegou à closure porque todas as rotas em `routes/web.php` passam pelo middleware `web`, que exige o token CSRF em requisições que alteram estado (`POST`, `PUT`, `PATCH`, `DELETE`). Como o `curl` não enviou token CSRF nem cookie de sessão, a proteção CSRF barrou a requisição antes de ela chegar à rota.
+
+c) **Por que o `DELETE` no `/contato` deu um código e o `POST` pelo `curl` deu outro?**  
+No `DELETE`, o roteador do Laravel verificou que `/contato` só aceita `GET` e `POST` (por causa do `Route::match(['get', 'post'], ...)`), então devolveu **405 (Method Not Allowed)** antes mesmo da verificação de CSRF. Já no `POST`, o verbo é aceito pela rota, então a requisição avançou para o middleware `web`, onde foi barrada pela ausência do token CSRF, gerando **419**.
