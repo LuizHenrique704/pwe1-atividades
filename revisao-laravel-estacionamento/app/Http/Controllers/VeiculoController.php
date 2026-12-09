@@ -42,7 +42,26 @@ class VeiculoController extends Controller
         $veiculo = $this->itens()[$indice] ?? null;
         abort_if($veiculo === null, 404);
 
-        return view('veiculos.show', ['veiculo' => $veiculo]);
+        return view('veiculos.show', compact('veiculo', 'indice'));
+    }
+
+    public function simular(Request $request, int $indice, float $quantidade = 1)
+    {
+        $veiculo = $this->itens()[$indice] ?? abort(404);
+        abort_unless(is_finite($quantidade) && $quantidade > 0, 422, 'Informe uma duração positiva.');
+        $total = $veiculo->calcularValor($quantidade);
+        abort_unless(is_finite($total), 422, 'Duração fora do intervalo permitido.');
+
+        if ($request->query('formato') === 'json') {
+            return response()->json([
+                'veiculo' => $veiculo->getModelo(),
+                'placa' => $veiculo->getPlaca(),
+                'quantidade' => $quantidade,
+                'total' => $total,
+            ]);
+        }
+
+        return view('simular', compact('veiculo', 'indice', 'quantidade', 'total'));
     }
 
     public function json()
